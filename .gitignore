@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+.agents/scratch/
+soak/results/report.html
+soak/results/report.json
+
+# A compiled gateway is a build output, never a source file (the 26.5 MB one that landed with #1239 is gone).
+/siso-whatsapp-link
+/siso-whatsapp-link.*
+*.exe
+*.test
+*.out
+/dist/
+/bin/

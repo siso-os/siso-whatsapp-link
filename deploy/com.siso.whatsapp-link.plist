@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.siso.whatsapp-link</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>__HOME__/.local/siso-whatsapp-link/siso-whatsapp-link</string>
+    <string>-listen</string><string>__LISTEN__</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>WA_SEND</key><string>__WA_SEND__</string>
+    <key>WA_READ_RECEIPTS</key><string>__WA_READ_RECEIPTS__</string>
+    <key>WA_AGENT_CHATS</key><string>__WA_AGENT_CHATS__</string>
+    <key>WA_REACT_ONLY_CHATS</key><string>__WA_REACT_ONLY_CHATS__</string>
+    <key>WA_AGENT_SEND_PER_DAY</key><string>__WA_AGENT_SEND_PER_DAY__</string>
+    <key>WA_AGENT_REACT</key><string>__WA_AGENT_REACT__</string>
+    <key>WA_BREAKER_UNANSWERED</key><string>__WA_BREAKER_UNANSWERED__</string>
+__EXTRA_ENV__
+    <key>GOMEMLIMIT</key><string>200MiB</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <!-- A stop may take 8 s (recorder 3, open requests 5); launchd's own limit here is 5 s, then SIGKILL. -->
+  <key>ExitTimeOut</key><integer>15</integer>
+  <!-- Not Background: on a full Mac that left /healthz unanswered for 20 s, and Client Desk counted the link as down. -->
+  <key>ProcessType</key><string>Standard</string>
+  <key>StandardOutPath</key><string>__HOME__/Library/Logs/siso-whatsapp-link.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/siso-whatsapp-link.log</string>
+</dict>
+</plist>

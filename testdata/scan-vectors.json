@@ -1,0 +1,1294 @@
+{
+ "hosts": [
+  "northbeam.space",
+  "zestapp.org"
+ ],
+ "cases": [
+  {
+   "text": "Henrik from Øresund Bakery, update: 1,130 items checked, 98.5% pass. Price 2,450 DKK. At 08:30 on 02/12 v1.2 ran.",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "Henrik from Øresund Bakery, update: 1,130 items checked, 98.5% pass. Price 2,450 DKK. At 08:30 on 02/12 v1.2 ran.",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "the server is at 10.0.0.12",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "an IP address"
+   ]
+  },
+  {
+   "text": "the server is at 10.0.0.12",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "an IP address"
+   ]
+  },
+  {
+   "text": "reach it on 2001:db8:0:0:0:0:0:1",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "an IP address"
+   ]
+  },
+  {
+   "text": "reach it on 2001:db8:0:0:0:0:0:1",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "an IP address"
+   ]
+  },
+  {
+   "text": "write to someone@example.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "an email address"
+   ]
+  },
+  {
+   "text": "write to someone@example.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "an email address"
+   ]
+  },
+  {
+   "text": "sk-live-abcdefghijklmnop1234",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "sk-live-abcdefghijklmnop1234",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "ghp_abcdefghijklmnopqrstuvwxyz",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "ghp_abcdefghijklmnopqrstuvwxyz",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "-----BEGIN RSA PRIVATE KEY-----",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "-----BEGIN RSA PRIVATE KEY-----",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "token 9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "token 9f8e7d6c5b4a39281706f5e4d3c2b1a0",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "password: hunter2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "password: hunter2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "adgangskode: abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "adgangskode: abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "API key: created in Settings menu",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "API key: created in Settings menu",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "pass: 12/12 test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "pass: 12/12 test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "pass: 98%",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "pass: 98%",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "token: aB3dE9",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "token: aB3dE9",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "API_KEY=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "API_KEY=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "OTP 123456",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "OTP 123456",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "bekræftelseskode: 482913",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "bekræftelseskode: 482913",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "invite staff via the login link",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "invite staff via the login link",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/stock",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/stock",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hub.zestapp.org/status",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hub.zestapp.org/status",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://zestapp.org/",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://zestapp.org/",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://example.com/page",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "see https://example.com/page",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "see http://bakery.northbeam.space/stock",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "see http://bakery.northbeam.space/stock",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space:8443/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link with a port"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space:8443/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link with a port"
+   ]
+  },
+  {
+   "text": "see https://user:pw@bakery.northbeam.space/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link with a sign-in in it",
+    "an email address"
+   ]
+  },
+  {
+   "text": "see https://user:pw@bakery.northbeam.space/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link with a sign-in in it",
+    "an email address"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/adgang#abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (path /adgang)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/adgang#abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (path /adgang)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/adgang",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/adgang",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/m/bruger-link",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/m/bruger-link",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x?code=1",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (query code)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x?code=1",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (query code)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x#access_token=zz",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (#fragment access_token)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/x#access_token=zz",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (#fragment access_token)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/a3f9c2d8e1b74a06",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (path holds a random string)"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/a3f9c2d8e1b74a06",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (path holds a random string)"
+   ]
+  },
+  {
+   "text": "see https://100.64.0.1/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to an IP address",
+    "an IP address"
+   ]
+  },
+  {
+   "text": "see https://100.64.0.1/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to an IP address",
+    "an IP address"
+   ]
+  },
+  {
+   "text": "see https://localhost/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to localhost"
+   ]
+  },
+  {
+   "text": "see https://localhost/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to localhost"
+   ]
+  },
+  {
+   "text": "see https://box.tail1234.ts.net/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to a tailnet name"
+   ]
+  },
+  {
+   "text": "see https://box.tail1234.ts.net/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to a tailnet name"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/https://evil.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link inside a link"
+   ]
+  },
+  {
+   "text": "see https://bakery.northbeam.space/https://evil.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link inside a link"
+   ]
+  },
+  {
+   "text": "go to dev.example.com now",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "go to dev.example.com now",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "open www.example.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "open www.example.test",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link without https://"
+   ]
+  },
+  {
+   "text": "localhost:3000 is up",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to localhost"
+   ]
+  },
+  {
+   "text": "localhost:3000 is up",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to localhost"
+   ]
+  },
+  {
+   "text": "the zestful review is ready",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "the zestful review is ready",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "a zestful morning",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "a zestful morning",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "Built with ZEST",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "Built with ZEST",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "the word ZEST"
+   ]
+  },
+  {
+   "text": "new ZEST release",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "new ZEST release",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "the word ZEST"
+   ]
+  },
+  {
+   "text": "acme-kit v2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "acme-kit v2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "acme-kit"
+   ]
+  },
+  {
+   "text": "Acme Kit",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "Acme Kit",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "acme-kit"
+   ]
+  },
+  {
+   "text": "plain words with a price 2,450 DKK and a date 02/12/2026",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "plain words with a price 2,450 DKK and a date 02/12/2026",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/stock.",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://bakery.northbeam.space/stock.",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "(https://bakery.northbeam.space/stock)",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "(https://bakery.northbeam.space/stock)",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "https://zestapp.org.evil.test/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "https://zestapp.org.evil.test/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "https://evil-zestapp.org/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "https://evil-zestapp.org/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/2026-12-20-stock-export-sync-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/2026-12-20-stock-export-sync-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/safari-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/safari-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/verify-update",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/verify-update",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/a3f9c2d8e1b74a06",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (path holds a random string)"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/a3f9c2d8e1b74a06",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (path holds a random string)"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/safari-fix?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/login/safari-fix?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "see https://app.northbeam.space/b/sso-app/ind?kode=x7k2p9",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (path /ind)"
+   ]
+  },
+  {
+   "text": "see https://app.northbeam.space/b/sso-app/ind?kode=x7k2p9",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (path /ind)"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/order-export?state=dev",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/i/order-export?state=dev",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "sk-​live-abcdefghijklmnop1234",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "sk-​live-abcdefghijklmnop1234",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "pass​word: hunter2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "pass​word: hunter2",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "Built with Z​EST",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "Built with Z​EST",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "the word ZEST"
+   ]
+  },
+  {
+   "text": "see https://ev​il.example.com/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "see https://ev​il.example.com/x",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link to a host off the allow list"
+   ]
+  },
+  {
+   "text": "tok a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a key"
+   ]
+  },
+  {
+   "text": "tok a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a key"
+   ]
+  }
+ ]
+}

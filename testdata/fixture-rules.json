@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "owner": {
+    "label": "Owen",
+    "impersonationPattern": "(?:^|[^\\p{L}\\p{N}_])(?:owen here|owen speaking|(?:it'?s|this is|its) owen|owen er her)(?:$|[^\\p{L}\\p{N}_])|^\\s*[-–—]\\s*o\\s*$"
+  },
+  "linkHosts": ["northbeam.space", "zestapp.org"],
+  "partnerBrandTerms": [
+    { "name": "the word ZEST", "pattern": "\\bzest\\b" },
+    { "name": "acme-kit", "pattern": "acme[- ]kit" }
+  ],
+  "money": {
+    "pattern": "[$£€¥]\\s?\\d|\\b\\d[\\d,.]*\\s?k?\\s?(?:usd|gbp|eur|dollars?|pounds?|euros?|quid|bucks|grand)\\b|\\b(?:money|pric(?:e|es|ed|ing)|costs?|pay|pays|paid|paying|payments?|fees?|invoic(?:e|es|ed|ing)|bills?|billing|budgets?|discounts?|refunds?|retainers?|contracts?|equity|commission|percentage)\\b|\\b(?:a|the|this|that|our|your|new)\\s+deal\\b|\\b(?:revenue|profit)\\s+share\\b|\\b\\d[\\d.]*\\s?(?:%|percent)\\s+(?:share|cut|split|stake)\\b",
+    "reason": "money: never raised in this chat; say what it does for them instead"
+  },
+  "liveFreeze": {
+    "pattern": "(?:^|[^\\p{L}\\p{N}_])(?:(?:pushed|deployed|shipped|released|promoted|rolled\\s+out)\\s+(?:it\\s+|this\\s+)?(?:to\\s+)?(?:live|prod\\w*)|(?:is|are|now|already)\\s+(?:live\\s+)?(?:on|in)\\s+(?:live|prod\\w*)|live\\s+(?:on|in)\\s+prod\\w*|(?:is|are|been|got)\\s+deployed|udrullet\\s+til\\s+(?:live|production)|til\\s+production)(?:$|[^\\p{L}\\p{N}_])",
+    "reason": "a release claim while a release hold is active"
+  },
+  "signin": {
+    "extraSegments": ["adgang", "ny-adgang", "logind", "bruger-link", "port", "ind"],
+    "extraHardSegments": ["adgang", "ny-adgang", "logind", "bruger-link", "port", "ind"],
+    "safeDocPrefix": "^/(i|b|cases|updates)/",
+    "extraCredentialKeys": ["kode"],
+    "extraHardLabels": ["adgangskode", "brugernavn"],
+    "extraOneTimeCodeLabels": ["engangs-kode", "bekræftelseskode"]
+  },
+  "banter": {
+    "extra": ["tak", "fint"]
+  },
+  "stop": {
+    "extra": ["stop robotten", "sluk botten"]
+  },
+  "policyAliases": {
+    "acme_legacy": {
+      "liveFreeze": true,
+      "noMoney": true,
+      "hideIntro": true
+    }
+  },
+  "envAliases": {
+    "liveFreezeChats": "WA_TEST_LEGACY_CHATS",
+    "liveFrozen": "TEST_LEGACY_FROZEN"
+  }
+}
