@@ -37,7 +37,7 @@ Agents are going to run a lot of the world's businesses. They'll need software t
 
 | | WhatsApp Link |
 |---|---|
-| **Where it fits** | Part of Business OS, which brings it all together. |
+| **Where it fits** | One of two tools in Business OS, which brings it all together. |
 | **Today** | Scan one QR code, and your agents can read and answer WhatsApp from your own Mac. |
 | **At 100 times the size** | Every way a customer gets in touch reaches one agent that knows the whole story. |
 | **The impossible job** | No customer, of any business, is ever left waiting for an answer. |
