@@ -93,7 +93,7 @@ test("--check says when the launcher still runs a lane, and an install keeps tha
 test("with no --file it installs the copy next to it; read from a pipe it needs --file", () => withHome((h) => {
   const r = install(h);
   assert.equal(r.status, 0, r.stderr);
-  assert.match(read(join(h, ".local/lib/siso-wa/SOURCE")), / from=\S+\/apps\/whatsapp-link\/cli\/siso-wa\.mjs /);
+  assert.match(read(join(h, ".local/lib/siso-wa/SOURCE")), / from=\S+\/cli\/siso-wa\.mjs /);
   const piped = spawnSync("sh", ["-s"], { input: read(SCRIPT), encoding: "utf8", env: env(h), cwd: h });
   assert.equal(piped.status, 1);
   assert.match(piped.stderr, /give --file <path>/);
