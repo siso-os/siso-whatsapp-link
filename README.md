@@ -28,6 +28,13 @@ It is built on [whatsmeow](https://github.com/tulir/whatsmeow) by Tulir Asokan (
 multi-device protocol. whatsmeow is not made or endorsed by WhatsApp, so use it with an account you are happy to link and
 within WhatsApp's terms. More on [the website](https://www.sisolabs.space/agent-base/).
 
+> **Choosing a WhatsApp integration for [Agency OS](https://business-os.sisolabs.space/)**
+>
+> This adapter pairs as an unofficial companion device. Pairing grants no approval under the WhatsApp Business
+> Messaging Policy. If your deployment requires the official WhatsApp Business Platform, use
+> [Meta’s Cloud API](https://developers.facebook.com/docs/whatsapp/cloud-api/) and follow the
+> [business messaging policy](https://business.whatsapp.com/policy).
+
 <!-- siso-bigger:start siso-whatsapp-link. Written by bigger.py from bigger.json in SISO's platform repo. Edit it there, not here. -->
 ## The bigger picture
 
@@ -71,6 +78,31 @@ You need macOS and [Go](https://go.dev/dl/) 1.26 or later.
    open qr.png
    ```
    On your phone, open WhatsApp > Settings > Linked devices > Link a device, and scan it.
+
+### Client builds
+
+Use Go, Bash and `shasum` to build and verify stripped binaries for macOS (Apple silicon and Intel) and Linux (amd64).
+The script prints the path to a fresh temporary directory. Copy the verified bundle somewhere permanent to keep it.
+
+```bash
+bundle=$(scripts/build-release.sh) && (cd "$bundle" && shasum -a 256 -c SHA256SUMS)
+echo "$bundle"
+```
+
+`release-manifest.json` lists the version, platforms, filenames and SHA-256 digests. The pure Go SQLite driver
+allows `CGO_ENABLED=0` on all targets. Linux gets a static executable. macOS still uses system libraries.
+
+### Local access and monitoring
+
+Start with `./siso-whatsapp-link --local-only` to restrict HTTP access to this machine. The default is
+`127.0.0.1:5480`. With the flag set, every address in `--listen` or `WA_LISTEN` must use `127.0.0.1`, `[::1]` or
+`localhost` (pinned to `127.0.0.1`) and a numeric port. One invalid entry stops startup before any listener opens.
+The flag controls inbound HTTP binds only. The companion still connects to WhatsApp.
+
+`GET /healthz` needs no token. It now returns JSON in place of plain text, for example
+`{"ok":true,"version":"0.8.0","connected":false,"uptime_s":12}`. HTTP 200 and `ok` mean the bridge is running.
+`connected` reports the WhatsApp connection separately, and `uptime_s` counts whole seconds since API startup.
+Account and chat details stay out of this response.
 
 ## Use it
 

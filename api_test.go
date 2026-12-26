@@ -219,6 +219,24 @@ func do(h http.Handler, method, path, auth string, body string) *httptest.Respon
 	return w
 }
 
+func TestHealthzPublicContract(t *testing.T) {
+	link := &fakeLink{}
+	api := NewAPI(Config{Token: tok}, nil, link, NewHub())
+	api.now = func() time.Time { return api.started.Add(3750 * time.Millisecond) }
+	h := api.Handler()
+	for _, connected := range []bool{false, true} {
+		link.setStatus(LinkStatus{Connected: connected, Detail: "private fixture"})
+		w := do(h, "GET", "/healthz", "", "")
+		if w.Code != http.StatusOK || w.Header().Get("Content-Type") != "application/json" || w.Header().Get("Cache-Control") != "no-store" {
+			t.Fatalf("healthz: %d, %v", w.Code, w.Header())
+		}
+		want := fmt.Sprintf(`{"ok":true,"version":%q,"connected":%t,"uptime_s":3}`, version, connected)
+		if strings.TrimSpace(w.Body.String()) != want {
+			t.Errorf("unexpected public health response for connected=%t", connected)
+		}
+	}
+}
+
 func TestAuth(t *testing.T) {
 	_, _, h, _ := setup(t, false)
 	for _, p := range []string{"/health", "/chats", "/rolodex", "/search?q=x", "/chats/" + alice + "/messages"} {

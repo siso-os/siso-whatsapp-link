@@ -1,7 +1,7 @@
 package main
 
 // The HTTP API Agent Base's node reads over the tailnet. Every route needs a bearer token; there is no
-// anonymous route but /healthz (a liveness bit, no data). Responses carry message text to the app only;
+// anonymous route but /healthz (operational status only). Responses carry message text to the app only;
 // the access log records method, path shape, status and time, never a query string or a body.
 //
 // Two tokens. The API token (api-token) reaches every route. The agent token (agent-token) is for SISO agents and
@@ -100,7 +100,7 @@ func roleOf(r *http.Request) role { v, _ := r.Context().Value(roleKey{}).(role);
 func (a *API) Handler() http.Handler {
 	mux := http.NewServeMux()
 	handle := func(pattern string, h http.HandlerFunc, scope agentScope) { mux.Handle(pattern, a.gate(scope, h)) }
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte("ok\n")) })
+	mux.HandleFunc("GET /healthz", a.healthz)
 	handle("GET /health", a.health, agentAny)
 	handle("GET /qr", a.qr, agentNone)
 	handle("POST /pair", a.pair, agentNone)
@@ -279,6 +279,19 @@ func rssMB() int {
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
 	return int(m.Sys >> 20)
+}
+
+// Keep anonymous liveness independent of pairing and expose only these four fields.
+func (a *API) healthz(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, struct {
+		OK        bool   `json:"ok"`
+		Version   string `json:"version"`
+		Connected bool   `json:"connected"`
+		Uptime    int64  `json:"uptime_s"`
+	}{
+		OK: true, Version: version, Connected: a.link.Status().Connected,
+		Uptime: int64(a.clock().Sub(a.started) / time.Second),
+	})
 }
 
 func (a *API) health(w http.ResponseWriter, r *http.Request) {

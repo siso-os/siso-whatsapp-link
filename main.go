@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"net"
 	"net/http"
@@ -216,14 +217,42 @@ func (h *Hub) Publish(e Event) {
 	}
 }
 
+// Validate the full list before starting any listener, including on mixed configurations.
+func listenAddresses(raw string, localOnly bool) ([]string, error) {
+	addrs := strings.Split(raw, ",")
+	for i, addr := range addrs {
+		addrs[i] = strings.TrimSpace(addr)
+		if !localOnly {
+			continue
+		}
+		host, port, err := net.SplitHostPort(addrs[i])
+		if err != nil || (host != "127.0.0.1" && host != "::1" && host != "localhost") {
+			return nil, fmt.Errorf("--local-only: listener %d must use 127.0.0.1, [::1] or localhost with a port", i+1)
+		}
+		if _, err := strconv.ParseUint(port, 10, 16); err != nil {
+			return nil, fmt.Errorf("--local-only: listener %d requires a numeric port from 0 to 65535", i+1)
+		}
+		if host == "localhost" {
+			host = "127.0.0.1" // Never rely on hostname resolution for the loopback guarantee.
+		}
+		addrs[i] = net.JoinHostPort(host, port)
+	}
+	return addrs, nil
+}
+
 func main() {
 	home, _ := os.UserHomeDir()
 	dataDir := flag.String("data", env("WA_DATA_DIR", filepath.Join(home, "Library/Application Support/siso-whatsapp-link")), "data directory")
 	listen := flag.String("listen", env("WA_LISTEN", "127.0.0.1:5480"), "comma-separated listen addresses")
+	localOnly := flag.Bool("local-only", false, "restrict every HTTP listener to 127.0.0.1, [::1] or localhost")
 	printToken := flag.Bool("print-token-path", false, "print where the API token lives, then exit")
 	flag.Parse()
 
-	cfg := Config{DataDir: *dataDir, Listen: strings.Split(*listen, ","),
+	addrs, err := listenAddresses(*listen, *localOnly)
+	if err != nil {
+		log.Fatal(err)
+	}
+	cfg := Config{DataDir: *dataDir, Listen: addrs,
 		SendEnabled: env("WA_SEND", "0") == "1", ReadReceipts: env("WA_READ_RECEIPTS", "0") == "1",
 		MemLimitMB: 200, MaxRSSMB: 600, MaxDownFor: envDuration("WA_MAX_DOWN", 5*time.Minute)}
 	syscall.Umask(0o077) // the session and the store are his account: owner-only, always
@@ -345,7 +374,6 @@ func main() {
 	go func() { soak.Run(ctx, link, st, hub, time.Minute); close(soakDone) }()
 	srv := newServer(api)
 	for _, addr := range cfg.Listen {
-		addr = strings.TrimSpace(addr)
 		go func() {
 			for {
 				ln, err := net.Listen("tcp", addr)

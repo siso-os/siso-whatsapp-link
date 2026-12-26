@@ -34,3 +34,21 @@ jobs:
         run: node --test cli/siso-wa.test.mjs deploy/install-cli.test.mjs
       - name: Deploy script tests
         run: bash deploy/bind-agent-chat.test.sh
+      - name: Build and verify client releases
+        run: |
+          bundle=$(scripts/build-release.sh)
+          cd "$bundle"
+          sha256sum -c SHA256SUMS
+          node <<'JS'
+          const assert = require('node:assert/strict')
+          const { createHash } = require('node:crypto')
+          const { readFileSync } = require('node:fs')
+          const { version, artifacts } = require('./release-manifest.json')
+          assert.match(version, /^\d+\.\d+\.\d+$/)
+          assert.deepEqual(artifacts.map(a => a.os + '/' + a.arch).sort(),
+            ['darwin/amd64', 'darwin/arm64', 'linux/amd64'])
+          for (const { os, arch, file, sha256 } of artifacts) {
+            assert.equal(file, 'siso-whatsapp-link-' + os + '-' + arch)
+            assert.equal(createHash('sha256').update(readFileSync(file)).digest('hex'), sha256)
+          }
+          JS
