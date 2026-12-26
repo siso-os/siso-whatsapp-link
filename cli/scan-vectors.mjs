@@ -1,8 +1,9 @@
 // The corpus behind testdata/scan-vectors.json: the answers of siso-wa.mjs `unclean`, which gateway scan.go must give too.
 //   node cli/scan-vectors.mjs > testdata/scan-vectors.json     (regenerate after changing the scan, in BOTH languages)
 // Fixture words only, loaded from testdata/fixture-rules.json: no real names, numbers or hosts.
+import { existsSync, realpathSync } from "node:fs";
 import { unclean, linkHosts, loadRules } from "./siso-wa.mjs";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -50,5 +51,5 @@ export function build() {
   return { hosts: HOSTS, cases };
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)))
   process.stdout.write(JSON.stringify(build(), null, 1) + "\n");
