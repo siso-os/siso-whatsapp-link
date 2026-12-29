@@ -1,0 +1,11 @@
+{
+  "schema": "siso.ci-bench/1",
+  "thresholds": {
+    "smellCount": 0,
+    "computeP50Sec": null,
+    "queueWaitP50Sec": null,
+    "coldP50Ms": null,
+    "warmP50Ms": null,
+    "flakeRatePct": null
+  }
+}
