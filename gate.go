@@ -42,6 +42,10 @@ const (
 	opsProactiveMaxRunes  = 2500
 	opsProactiveMaxLines  = 30
 	replyMaxRunes         = 700
+	replyMaxLines         = 10
+	replyMaxLineRunes     = 220
+	replyDenseBlockRunes  = 360
+	replyDenseBlockLines  = 3
 	fpKeepFor             = 24 * time.Hour
 	pauseHoldFor          = 15 * time.Minute
 )
@@ -323,10 +327,65 @@ func (a *API) gateReply(in GateIn, pol ChatPolicy) *gateOut {
 	if allBanterWithRules(texts, a.rules.Current()) {
 		return refuse(422, "banter", "nothing to answer")
 	}
-	if n := utf8.RuneCountInString(in.Bare); n > replyMaxRunes {
-		return refuse(422, "reply_too_long", "publish a Brief page; send a 2-line summary and the link", "limit", replyMaxRunes, "runes", n)
+	if out := checkReplyReadability(in.Bare); out != nil {
+		return out
 	}
 	return nil // replies ignore quiet hours: the assistant answers whenever the client asks
+}
+
+var numberedItemRE = regexp.MustCompile(`^\d+\.\s+`)
+
+func isListLine(trimmed string) bool {
+	return strings.HasPrefix(trimmed, "- ") ||
+		strings.HasPrefix(trimmed, "• ") ||
+		numberedItemRE.MatchString(trimmed)
+}
+
+// checkReplyReadability enforces concise, scannable replies without penalizing URL lines:
+//   - total length <= replyMaxRunes (700)
+//   - non-empty lines <= replyMaxLines (10)
+//   - no single non-URL line > replyMaxLineRunes (220)
+//   - no dense wall-of-text > replyDenseBlockRunes (360) non-URL runes with >= 3 lines and 0 blank lines
+//     unless formatted with bullets/numbered items ("- ", "• ", "1. ").
+func checkReplyReadability(bare string) *gateOut {
+	if n := utf8.RuneCountInString(bare); n > replyMaxRunes {
+		return refuse(422, "reply_too_long",
+			"reply too long: send a concise scannable card + /docs/... link for long material",
+			"limit", replyMaxRunes, "runes", n)
+	}
+	if n := nonEmptyLines(bare); n > replyMaxLines {
+		return refuse(422, "reply_too_many_lines",
+			fmt.Sprintf("reply: at most %d lines; send a concise scannable card + /docs/... link for long material", replyMaxLines),
+			"limit", replyMaxLines, "lines", n)
+	}
+	normalized := strings.Trim(strings.ReplaceAll(bare, "\r\n", "\n"), "\n")
+	lines := strings.Split(normalized, "\n")
+	var nonEmpty, blankLines int
+	hasListFormat := false
+	for _, line := range lines {
+		trimmed := strings.TrimSpace(line)
+		if trimmed == "" {
+			blankLines++
+			continue
+		}
+		nonEmpty++
+		if isListLine(trimmed) {
+			hasListFormat = true
+		}
+		nonURL := strings.TrimSpace(urlInText.ReplaceAllString(line, ""))
+		if n := utf8.RuneCountInString(nonURL); n > replyMaxLineRunes {
+			return refuse(422, "reply_wall_of_text",
+				fmt.Sprintf("reply line is %d chars (max %d): break it into a scannable card + /docs/... link", n, replyMaxLineRunes),
+				"limit", replyMaxLineRunes, "lineRunes", n)
+		}
+	}
+	nonURLTotal := utf8.RuneCountInString(strings.TrimSpace(urlInText.ReplaceAllString(normalized, "")))
+	if nonEmpty >= replyDenseBlockLines && blankLines == 0 && !hasListFormat && nonURLTotal > replyDenseBlockRunes {
+		return refuse(422, "reply_wall_of_text",
+			"dense wall of text: use bullets, blank lines, or a concise scannable card + /docs/... link",
+			"limit", replyDenseBlockRunes, "runes", nonURLTotal, "lines", nonEmpty)
+	}
+	return nil
 }
 
 // onInbound is called for every live message that arrives from someone else: a stop request pauses the agent in that chat

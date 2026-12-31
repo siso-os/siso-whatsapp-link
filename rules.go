@@ -112,7 +112,7 @@ var (
 		"callback", "cdn-cgi",
 	}
 	baseHardSigninSegments = []string{"cdn-cgi"}
-	baseSafeDocPrefix      = `^/(i|b|cases|updates)/`
+	baseSafeDocPrefix      = `^/(i|b|cases|updates|docs|guides|huong-dan|library)/`
 	baseCredentialKeys     = []string{
 		"token", "code", "apikey", "secret", "password", "passwd", "pass", "pwd",
 		"sig", "signature", "auth", "authorization", "otp", "session", "sessionid",

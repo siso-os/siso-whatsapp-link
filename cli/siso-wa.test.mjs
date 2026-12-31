@@ -1098,3 +1098,41 @@ test("post --kind onboarding delivers an allowlisted one-time link without fetch
     g.srv.close();
   }
 });
+
+test("custom doc prefixes (docs, guides, huong-dan, library) allow moi slugs while blocking signin/invite/token and off-list hosts", () => {
+  const dir = mkdtempSync(join(tmpdir(), "wa-custom-doc-"));
+  const rulesPath = join(dir, "rules.json");
+  writeFileSync(
+    rulesPath,
+    JSON.stringify({
+      version: 1,
+      linkHosts: ["os.zestapp.org"],
+      signin: { extraSegments: ["moi"] },
+    }),
+    { mode: 0o600 },
+  );
+  const { rules, error } = loadRules(rulesPath, { required: true });
+  assert.equal(error, undefined);
+  const hosts = rules.linkHosts;
+
+  for (const clean of [
+    "https://os.zestapp.org/docs/huong-dan-moi",
+    "https://os.zestapp.org/huong-dan/moi-nhan-vien",
+    "https://os.zestapp.org/docs/moi/nhan-vien",
+    "https://os.zestapp.org/guides/moi/onboarding",
+    "https://os.zestapp.org/library/login/setup-guide",
+  ]) {
+    assert.equal(badLink(clean, hosts, rules), "", `expected clean doc URL to pass: ${clean}`);
+  }
+
+  for (const bad of [
+    "https://os.zestapp.org/invite/abc",
+    "https://os.zestapp.org/login/staff",
+    "https://os.zestapp.org/signin/staff",
+    "https://os.zestapp.org/docs/x?token=abc",
+    "https://os.zestapp.org/docs/x?code=123",
+    "https://evil.example.com/docs/huong-dan-moi",
+  ]) {
+    assert.notEqual(badLink(bad, hosts, rules), "", `expected unsafe URL to fail: ${bad}`);
+  }
+});

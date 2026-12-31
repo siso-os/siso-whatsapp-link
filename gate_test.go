@@ -519,16 +519,97 @@ func TestBanterOnlyBurstGetsNoReply(t *testing.T) {
 func TestReplyLength700(t *testing.T) {
 	e := newGateEnv(t, func(c *Config) { c.Quiet = "" })
 	e.clientSays("c1", "can you explain the stock numbers", time.Minute)
-	if code, out := e.reply(strings.Repeat("ø", 700), "c1"); code != 200 {
+	// Five scannable bulleted lines totaling exactly 700 runes (each line <= 220 runes).
+	line := "- " + strings.Repeat("ø", 137) // 139 runes
+	msg700 := strings.Join([]string{line, line, line, line, "- " + strings.Repeat("ø", 138)}, "\n")
+	if utf8.RuneCountInString(msg700) != 700 {
+		t.Fatalf("test setup: got %d runes, want 700", utf8.RuneCountInString(msg700))
+	}
+	if code, out := e.reply(msg700, "c1"); code != 200 {
 		t.Fatalf("700 runes: %d %v", code, out)
 	}
 	e.pace()
-	code, out := e.reply(strings.Repeat("ø", 701), "c1")
+	code, out := e.reply(msg700+"ø", "c1")
 	if code != 422 || out["code"] != "reply_too_long" || out["limit"] != float64(700) {
 		t.Fatalf("701 runes: %d %v, want 422 reply_too_long limit 700", code, out)
 	}
 	if len(e.fl.sent) != 1 {
 		t.Errorf("sent %d, want 1", len(e.fl.sent))
+	}
+}
+
+func TestReplyReadabilityRails(t *testing.T) {
+	e := newGateEnv(t, func(c *Config) { c.Quiet = "" })
+	e.clientSays("c1", "how do new staff get onboarded?", time.Minute)
+
+	// 1. Crisp scannable bulleted card + long /docs/... URL (>220 chars URL) PASSES.
+	longDocURL := "https://hq.zestapp.org/docs/huong-dan-moi-nhan-vien-" + strings.Repeat("step-", 38) + "end"
+	if utf8.RuneCountInString(longDocURL) <= 220 {
+		t.Fatalf("test setup: expected URL > 220 runes, got %d", utf8.RuneCountInString(longDocURL))
+	}
+	card := "Onboarding steps:\n" +
+		"- Open the staff handbook\n" +
+		"• Confirm shift schedule\n" +
+		"1. Check daily stock checklist\n" +
+		"Full guide: " + longDocURL
+	if code, out := e.reply(card, "c1"); code != 200 {
+		t.Fatalf("scannable bulleted card + long /docs/ URL: %d %v, want 200", code, out)
+	}
+	e.pace()
+
+	// 2. 10 non-empty lines PASSES; 11 non-empty lines FAILS.
+	tenLines := strings.Join([]string{
+		"- Line 1", "- Line 2", "- Line 3", "- Line 4", "- Line 5",
+		"- Line 6", "- Line 7", "- Line 8", "- Line 9", "- Line 10",
+	}, "\n")
+	if code, out := e.reply(tenLines, "c1"); code != 200 {
+		t.Fatalf("10 lines: %d %v, want 200", code, out)
+	}
+	e.pace()
+	if code, out := e.reply(tenLines+"\n- Line 11", "c1"); code != 422 || out["code"] != "reply_too_many_lines" || out["limit"] != float64(10) {
+		t.Fatalf("11 lines: %d %v, want 422 reply_too_many_lines limit 10", code, out)
+	}
+
+	// 3. Single >220-rune non-URL line FAILS cleanly with actionable hint.
+	longLine := strings.Repeat("a", 221)
+	if code, out := e.reply(longLine, "c1"); code != 422 || out["code"] != "reply_wall_of_text" {
+		t.Fatalf("221-rune non-URL line: %d %v, want 422 reply_wall_of_text", code, out)
+	} else if !strings.Contains(fmt.Sprint(out["error"]), "/docs/") {
+		t.Errorf("expected actionable /docs/ hint, got %v", out["error"])
+	}
+
+	// 4. Dense wall-of-text (>360 runes, >=3 lines, 0 blank lines, no bullets) FAILS cleanly.
+	denseWall := strings.Join([]string{
+		strings.Repeat("word ", 26), // 130 runes
+		strings.Repeat("text ", 26), // 130 runes
+		strings.Repeat("line ", 26), // 130 runes (total > 360, 3 lines, 0 blank lines, no bullets)
+	}, "\n")
+	if code, out := e.reply(denseWall, "c1"); code != 422 || out["code"] != "reply_wall_of_text" {
+		t.Fatalf("dense wall-of-text: %d %v, want 422 reply_wall_of_text", code, out)
+	} else if !strings.Contains(fmt.Sprint(out["error"]), "/docs/") {
+		t.Errorf("expected actionable /docs/ hint, got %v", out["error"])
+	}
+
+	// 5. Same >360-rune block WITH bullets PASSES.
+	bulletedDense := strings.Join([]string{
+		"- " + strings.Repeat("word ", 25),
+		"- " + strings.Repeat("text ", 25),
+		"- " + strings.Repeat("line ", 25),
+	}, "\n")
+	if code, out := e.reply(bulletedDense, "c1"); code != 200 {
+		t.Fatalf("bulleted >360-rune block: %d %v, want 200", code, out)
+	}
+	e.pace()
+
+	// 6. Same >360-rune block WITH a blank line PASSES.
+	spacedBlock := strings.Join([]string{
+		strings.Repeat("word ", 26),
+		"",
+		strings.Repeat("text ", 26),
+		strings.Repeat("line ", 26),
+	}, "\n")
+	if code, out := e.reply(spacedBlock, "c1"); code != 200 {
+		t.Fatalf("spaced >360-rune block: %d %v, want 200", code, out)
 	}
 }
 

@@ -95,7 +95,7 @@ const BASE_SIGNIN_SEGMENTS = [
   "callback", "cdn-cgi",
 ];
 const BASE_HARD_SIGNIN_SEGMENTS = ["cdn-cgi"];
-const BASE_SAFE_DOC_PREFIX = "^/(i|b|cases|updates)/";
+const BASE_SAFE_DOC_PREFIX = "^/(i|b|cases|updates|docs|guides|huong-dan|library)/";
 const BASE_CREDENTIAL_KEYS = [
   "token", "code", "apikey", "secret", "password", "passwd", "pass", "pwd",
   "sig", "signature", "auth", "authorization", "otp", "session", "sessionid",

@@ -20,7 +20,7 @@
   "signin": {
     "extraSegments": ["adgang", "ny-adgang", "logind", "bruger-link", "port", "ind"],
     "extraHardSegments": ["adgang", "ny-adgang", "logind", "bruger-link", "port", "ind"],
-    "safeDocPrefix": "^/(i|b|cases|updates)/",
+    "safeDocPrefix": "^/(i|b|cases|updates|docs|guides|huong-dan|library)/",
     "extraCredentialKeys": ["kode"],
     "extraHardLabels": ["adgangskode", "brugernavn"],
     "extraOneTimeCodeLabels": ["engangs-kode", "bekræftelseskode"]
