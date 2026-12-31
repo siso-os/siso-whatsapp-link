@@ -357,6 +357,9 @@ func (a *API) groupPoll(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 403, errAgentScope)
 		return
 	}
+	if agent && !a.checkOwnerLane(w, r, chat) {
+		return
+	}
 	q := strings.TrimSpace(body.Question)
 	if q == "" || utf8.RuneCountInString(q) > pollQuestionMax {
 		writeJSON(w, 400, map[string]string{"error": "\"question\" is required, at most 255 characters"})
