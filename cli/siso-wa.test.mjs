@@ -20,7 +20,7 @@ const GROUP = "120000000000000002@g.us";
 const CLIENT = "120000000000000003@g.us";
 const DM = "100000000009@s.whatsapp.net";
 
-function gateway(agentChats) {
+function gateway(agentChats, onboardingChats = []) {
   const seen = [];
   const srv = createServer((req, res) => {
     let body = "";
@@ -35,9 +35,9 @@ function gateway(agentChats) {
       if (req.url === "/health")
         return send(200, {
           link: { state: "connected", loggedIn: true, connected: true, since: 1763290000 },
-          version: "0.3.0", sendEnabled: true, agentChats, agentSendsDay: 1, agentSendPerDay: 20,
+          version: "0.3.0", sendEnabled: true, agentChats, agentOnboardingChats: onboardingChats, agentSendsDay: 1, agentSendPerDay: 20,
         });
-      if (req.method === "POST" && [GROUP, CLIENT, PARTNER].some((c) => req.url === `/chats/${encodeURIComponent(c)}/send`))
+      if (req.method === "POST" && [GROUP, CLIENT, PARTNER, ...onboardingChats].some((c) => req.url === `/chats/${encodeURIComponent(c)}/send`))
         return send(200, { id: JSON.parse(body).image ? "IMGID1" : "MSGID1" });
       if (req.url.startsWith(`/chats/${encodeURIComponent(GROUP)}/messages`))
         return send(200, {
@@ -1060,6 +1060,40 @@ test("post opens every https link first: a dead one refuses the whole post and i
     const once = await run(g.url, "post", "your sign-in: https://dead.example.test/invite/abc");
     assert.equal(once.code, 0, "a sign-in link is never opened: that could use it up");
     assert.equal(posts(), 4);
+  } finally {
+    g.srv.close();
+  }
+});
+
+test("post --kind onboarding delivers an allowlisted one-time link without fetching it", async () => {
+  const OWNER_DM = "447700900123@s.whatsapp.net";
+  const g = await gateway([GROUP], [OWNER_DM]);
+  const dir = mkdtempSync(join(tmpdir(), "wa-onboard-rules-"));
+  const rulesPath = join(dir, "rules.json");
+  writeFileSync(rulesPath, JSON.stringify({ version: 1, linkHosts: ["example.test"] }), { mode: 0o600 });
+  try {
+    const ok = await runEnv(
+      g.url,
+      `WA_RULES_FILE=${rulesPath}\n`,
+      "post", "--kind", "onboarding", "--chat", OWNER_DM, "--key", "owner-link:v1",
+      "Open your workspace: https://dead.example.test/#/door/AbCd1234EfGh5678IjKl9012",
+    );
+    assert.equal(ok.code, 0, ok.stderr);
+    const sent = g.seen.filter((r) => r.method === "POST");
+    assert.equal(sent.length, 1);
+    const payload = JSON.parse(sent[0].body);
+    assert.equal(payload.kind, "onboarding");
+    assert.equal(payload.key, "owner-link:v1");
+
+    const badHost = await runEnv(
+      g.url,
+      `WA_RULES_FILE=${rulesPath}\n`,
+      "post", "--kind", "onboarding", "--chat", OWNER_DM, "--key", "owner-link:v2",
+      "Open: https://other.test/#/door/AbCd1234EfGh5678",
+    );
+    assert.equal(badHost.code, 1);
+    assert.match(badHost.stderr, /host off the allow list/);
+    assert.equal(g.seen.filter((r) => r.method === "POST").length, 1);
   } finally {
     g.srv.close();
   }

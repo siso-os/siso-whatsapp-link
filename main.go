@@ -34,8 +34,9 @@ type Config struct {
 	Listen         []string
 	Token          string
 	AgentToken     string   // the narrow token: /health, and read+send in AgentChats only (api.go agentScope)
-	AgentChats     []string // WA_AGENT_CHATS: the chats the agent token may read and post in (exact jids)
-	ReactOnlyChats []string // WA_REACT_ONLY_CHATS: personal 1:1 chats where the agent token may only react, never send
+	AgentChats           []string // WA_AGENT_CHATS: the chats the agent token may read and post in (exact jids)
+	AgentOnboardingChats []string // WA_AGENT_ONBOARDING_CHATS: explicit JIDs (may include a 1:1 owner chat) for labelled kind:"onboarding" links only
+	ReactOnlyChats       []string // WA_REACT_ONLY_CHATS: personal 1:1 chats where the agent token may only react, never send
 	AgentReadAll   bool     // WA_AGENT_READ_ALL=1: the agent token may use every read route for any chat (0.8; writes stay in AgentChats, groups only)
 	AgentPerDay    int      // WA_AGENT_SEND_PER_DAY: an optional backstop on agent sends a rolling day (0, the default: none)
 	SendEnabled    bool
@@ -284,6 +285,7 @@ func main() {
 	}
 	cfg.AgentToken = agentTok
 	cfg.AgentChats = splitList(env("WA_AGENT_CHATS", ""))
+	cfg.AgentOnboardingChats = splitList(env("WA_AGENT_ONBOARDING_CHATS", ""))
 	cfg.AgentReadAll = env("WA_AGENT_READ_ALL", "0") == "1"
 	cfg.AgentPerDay = agentPerDay(env("WA_AGENT_SEND_PER_DAY", ""))
 	cfg.AgentBurst = envInt("WA_AGENT_BURST", 0)
@@ -310,7 +312,7 @@ func main() {
 	cfg.LinkHosts = splitList(env("WA_LINK_HOSTS", ""))
 	cfg.PolicyPath = env("WA_CHAT_POLICY", filepath.Join(cfg.DataDir, "chat-policy.json"))
 	cfg.RulesPath = resolveRulesPath(cfg.DataDir, home)
-	cfg.RequireRules = cfg.SendEnabled || len(cfg.ClientChats) > 0 || len(cfg.PartnerOwnedChats) > 0 || len(cfg.LiveFreezeChats) > 0 || len(cfg.NoMoneyChats) > 0
+	cfg.RequireRules = cfg.SendEnabled || len(cfg.ClientChats) > 0 || len(cfg.PartnerOwnedChats) > 0 || len(cfg.LiveFreezeChats) > 0 || len(cfg.NoMoneyChats) > 0 || len(cfg.AgentOnboardingChats) > 0
 	rules := NewRulesStore(cfg.RulesPath, cfg.RequireRules)
 	if err := rules.Load(); err != nil {
 		log.Fatal("rules: ", err)

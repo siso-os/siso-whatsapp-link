@@ -82,7 +82,8 @@ const (
 	agentAny                     // the agent token may call it (no chat in the path)
 	agentChat                    // a read of one chat: WA_AGENT_CHATS only, or any chat with WA_AGENT_READ_ALL=1
 	agentRead                    // a read the agent token gets only with WA_AGENT_READ_ALL=1, then for any chat (list, search, media)
-	agentSend                    // agentChat, and a refusal that names the react-only wall for a chat in WA_REACT_ONLY_CHATS
+	agentSend                    // agentChat (groups) or WA_AGENT_ONBOARDING_CHATS (labelled kind:"onboarding" text only); react-only refused
+	agentEdit                    // group agentChat only; never a personal chat
 	agentReact                   // the agent token may call it for a chat in WA_AGENT_CHATS or WA_REACT_ONLY_CHATS
 )
 
@@ -110,7 +111,7 @@ func (a *API) Handler() http.Handler {
 	handle("POST /chats/{jid}/read", a.read, agentNone)
 	handle("POST /chats/{jid}/send", a.send, agentSend)
 	handle("POST /chats/{jid}/react", a.react, agentReact)
-	handle("POST /chats/{jid}/edit", a.edit, agentSend) // the agent's own message, inside WhatsApp's edit window (edit.go)
+	handle("POST /chats/{jid}/edit", a.edit, agentEdit) // the agent's own message, inside WhatsApp's edit window (edit.go)
 	handle("POST /chats/{jid}/pause", a.pause, agentNone)
 	handle("POST /chats/{jid}/unpause", a.unpause, agentNone)
 	handle("POST /chats/{jid}/reopen", a.reopen, agentNone) // the owner's switch for a chat the unanswered rule holds
@@ -142,16 +143,20 @@ func (a *API) gate(scope agentScope, h http.HandlerFunc) http.Handler {
 		if roleOf(r) == roleAgent {
 			jid := jidParam(r)
 			switch {
-			case scope == agentSend && a.isReactOnly(jid):
+			case (scope == agentSend || scope == agentEdit) && a.isReactOnly(jid):
 				writeJSON(w, 403, errReactOnly)
 				return
-			case (scope == agentSend || scope == agentReact) && !isGroupJID(jid):
+			case (scope == agentEdit || scope == agentReact) && !isGroupJID(jid):
+				writeJSON(w, 403, errPersonalChat)
+				return
+			case scope == agentSend && !isGroupJID(jid) && !a.isOnboardingChat(jid):
 				writeJSON(w, 403, errPersonalChat)
 				return
 			case scope == agentNone,
 				scope == agentRead && !a.cfg.AgentReadAll,
 				scope == agentChat && !a.cfg.AgentReadAll && !a.isAgentChat(jid),
-				scope == agentSend && !a.isAgentChat(jid),
+				scope == agentSend && !a.isAgentChat(jid) && !a.isOnboardingChat(jid),
+				scope == agentEdit && !a.isAgentChat(jid),
 				scope == agentReact && !a.isAgentChat(jid) && !a.isReactOnly(jid):
 				writeJSON(w, 403, errAgentScope)
 				return
@@ -171,6 +176,17 @@ func (a *API) isAgentChat(jid string) bool {
 func isGroupJID(jid string) bool {
 	user, server, ok := strings.Cut(jid, "@")
 	return ok && user != "" && server == "g.us"
+}
+
+// isDirectOrGroupJID accepts a WhatsApp group (@g.us) or direct person chat (@s.whatsapp.net or @lid), never broadcasts/newsletters.
+func isDirectOrGroupJID(jid string) bool {
+	user, server, ok := strings.Cut(jid, "@")
+	return ok && user != "" && !strings.Contains(server, "@") && (server == "g.us" || server == "s.whatsapp.net" || server == "lid")
+}
+
+// isOnboardingChat: an explicitly allowlisted chat (may be a 1:1 owner chat) where the agent token may deliver labelled kind:"onboarding" links only.
+func (a *API) isOnboardingChat(jid string) bool {
+	return jid != "" && !a.isReactOnly(jid) && isDirectOrGroupJID(jid) && inList(a.cfg.AgentOnboardingChats, jid)
 }
 
 // isReactOnly: a personal 1:1 chat where the agent token may only react (WA_REACT_ONLY_CHATS).
@@ -301,6 +317,10 @@ func (a *API) health(w http.ResponseWriter, r *http.Request) {
 	if agentChats == nil {
 		agentChats = []string{}
 	}
+	onboardingChats := a.cfg.AgentOnboardingChats
+	if onboardingChats == nil {
+		onboardingChats = []string{}
+	}
 	reactOnly := a.cfg.ReactOnlyChats
 	if reactOnly == nil {
 		reactOnly = []string{}
@@ -308,7 +328,7 @@ func (a *API) health(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{
 		"link": s, "counts": a.st.Counts(), "uptimeSec": int(time.Since(a.started).Seconds()), "rssMB": rssMB(),
 		"sendEnabled": a.cfg.SendEnabled, "readReceipts": a.cfg.ReadReceipts, "version": version,
-		"agentChats": agentChats, "reactOnlyChats": reactOnly, "agentSendsDay": a.st.AgentSendsSince(time.Now().Add(-24 * time.Hour)),
+		"agentChats": agentChats, "agentOnboardingChats": onboardingChats, "reactOnlyChats": reactOnly, "agentSendsDay": a.st.AgentSendsSince(time.Now().Add(-24 * time.Hour)),
 		"agentSendPerDay": a.cfg.AgentPerDay, // 0: no daily backstop; the breaker holds
 		"agentBreaker": map[string]any{"burst": burstN, "burstWindowSec": int(burstFor.Seconds()),
 			"unanswered": a.cfg.unanswered(), "proactiveUnanswered": a.cfg.proactiveUnanswered(),

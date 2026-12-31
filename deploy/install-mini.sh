@@ -47,14 +47,14 @@ if launchctl print "gui/$(id -u)/$L" >/dev/null 2>&1; then
   launchctl print "gui/$(id -u)/$L" | awk '
     /^\tenvironment = [{]/ { e = 1; next }
     e && /^\t[}]/ { e = 0 }
-    e && ($1 == "WA_SEND" || $1 == "WA_READ_RECEIPTS" || $1 == "WA_AGENT_CHATS" || $1 == "WA_REACT_ONLY_CHATS" || $1 == "WA_AGENT_SEND_PER_DAY" || $1 == "WA_AGENT_REACT" || $1 == "WA_BREAKER_UNANSWERED" || $1 == "WA_CLIENT_CHATS" || $1 == "WA_PARTNER_OWNED_CHATS" || $1 == "WA_LIVE_FREEZE_CHATS" || $1 == "WA_NO_MONEY_CHATS" || $1 == "WA_CHAT_POLICY" || $1 == "WA_RULES_FILE" || $1 == "WA_QUIET" || $1 == "WA_TZ" || $1 == "WA_AGENT_PREFIX" || $1 == "WA_LINK_HOSTS" || $1 == "WA_LIVE_FROZEN" || $1 == "WA_PROACTIVE_PER_DAY" || $1 == "WA_PROACTIVE_UNANSWERED" || $1 == "WA_AGENT_READ_ALL") && $2 == "=>" { print $1 "=" $3 }'
+    e && ($1 == "WA_SEND" || $1 == "WA_READ_RECEIPTS" || $1 == "WA_AGENT_CHATS" || $1 == "WA_REACT_ONLY_CHATS" || $1 == "WA_AGENT_SEND_PER_DAY" || $1 == "WA_AGENT_REACT" || $1 == "WA_BREAKER_UNANSWERED" || $1 == "WA_CLIENT_CHATS" || $1 == "WA_PARTNER_OWNED_CHATS" || $1 == "WA_LIVE_FREEZE_CHATS" || $1 == "WA_NO_MONEY_CHATS" || $1 == "WA_CHAT_POLICY" || $1 == "WA_RULES_FILE" || $1 == "WA_QUIET" || $1 == "WA_TZ" || $1 == "WA_AGENT_PREFIX" || $1 == "WA_LINK_HOSTS" || $1 == "WA_LIVE_FROZEN" || $1 == "WA_PROACTIVE_PER_DAY" || $1 == "WA_PROACTIVE_UNANSWERED" || $1 == "WA_AGENT_READ_ALL" || $1 == "WA_AGENT_ONBOARDING_CHATS") && $2 == "=>" { print $1 "=" $3 }'
   launchctl print "gui/$(id -u)/$L" | awk '
     /^\tenvironment = [{]/ { e = 1; next }
     e && /^\t[}]/ { e = 0 }
     e && $2 == "=>" { print "livekey=" $1; val=$0; sub(/^[[:space:]]*[^[:space:]]+[[:space:]]+=>[[:space:]]*/, "", val); print "liveval:" $1 "=" val }'
 elif [ -f "$P" ]; then
   echo "source=plist"
-  for k in WA_SEND WA_READ_RECEIPTS WA_AGENT_CHATS WA_REACT_ONLY_CHATS WA_AGENT_SEND_PER_DAY WA_AGENT_REACT WA_BREAKER_UNANSWERED WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL; do
+  for k in WA_SEND WA_READ_RECEIPTS WA_AGENT_CHATS WA_REACT_ONLY_CHATS WA_AGENT_SEND_PER_DAY WA_AGENT_REACT WA_BREAKER_UNANSWERED WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL WA_AGENT_ONBOARDING_CHATS; do
     v=$(/usr/libexec/PlistBuddy -c "Print :EnvironmentVariables:$k" "$P" 2>/dev/null) && echo "$k=$v"
   done
   /usr/libexec/PlistBuddy -c "Print :EnvironmentVariables" "$P" 2>/dev/null | awk '
@@ -95,7 +95,7 @@ ALIAS_FROZEN=$(live rules_alias_frozen)
 ALIAS_CHATS=$(live rules_alias_chats)
 
 # Refuse BEFORE building if the live job carries any environment key that is not carried, aliased, or system-owned.
-KNOWN_KEYS="WA_SEND WA_READ_RECEIPTS WA_AGENT_CHATS WA_REACT_ONLY_CHATS WA_AGENT_SEND_PER_DAY WA_AGENT_REACT WA_BREAKER_UNANSWERED WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL GOMEMLIMIT XPC_SERVICE_NAME"
+KNOWN_KEYS="WA_SEND WA_READ_RECEIPTS WA_AGENT_CHATS WA_REACT_ONLY_CHATS WA_AGENT_SEND_PER_DAY WA_AGENT_REACT WA_BREAKER_UNANSWERED WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL WA_AGENT_ONBOARDING_CHATS GOMEMLIMIT XPC_SERVICE_NAME"
 UNKNOWN_KEYS=""
 while IFS= read -r k; do
   [ -n "$k" ] || continue
@@ -153,7 +153,7 @@ fi
 # The 0.6 and 0.7 switches: each is written into the job only when it has a value (live value, or one you set now).
 SAFE_VALUE='^[-0-9A-Za-z@.,_:/ +]*$'
 EXTRA=""; CARRIED=""; EXTRA_KEYS=""
-for k in WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL; do
+for k in WA_CLIENT_CHATS WA_PARTNER_OWNED_CHATS WA_LIVE_FREEZE_CHATS WA_NO_MONEY_CHATS WA_CHAT_POLICY WA_RULES_FILE WA_QUIET WA_TZ WA_AGENT_PREFIX WA_LINK_HOSTS WA_LIVE_FROZEN WA_PROACTIVE_PER_DAY WA_PROACTIVE_UNANSWERED WA_AGENT_READ_ALL WA_AGENT_ONBOARDING_CHATS; do
   v=${!k-$(live "$k")}
   [ -n "$v" ] || continue
   [[ "$v" =~ $SAFE_VALUE ]] || { echo "$k has a character a job setting cannot carry" >&2; exit 1; }
@@ -190,7 +190,7 @@ scp -q -o RequestTTY=no -o RemoteCommand=none "$tmp/$LABEL.plist" "$HOST:Library
   launchctl bootout gui/\$(id -u)/$LABEL 2>/dev/null || true; \
   for i in \$(seq 1 40); do launchctl print gui/\$(id -u)/$LABEL >/dev/null 2>&1 || break; sleep 0.5; done; \
   launchctl bootstrap gui/\$(id -u) ~/Library/LaunchAgents/$LABEL.plist; sleep 3; \
-  curl -sf -m 5 http://127.0.0.1:5480/healthz && launchctl print gui/\$(id -u)/$LABEL | grep -E '^\s*(state|pid) |WA_' | grep -v -e WA_AGENT_CHATS -e WA_REACT_ONLY_CHATS -e WA_CLIENT_CHATS -e WA_PARTNER_OWNED_CHATS -e WA_LIVE_FREEZE_CHATS -e WA_NO_MONEY_CHATS"
+  curl -sf -m 5 http://127.0.0.1:5480/healthz && launchctl print gui/\$(id -u)/$LABEL | grep -E '^\s*(state|pid) |WA_' | grep -v -e WA_AGENT_CHATS -e WA_REACT_ONLY_CHATS -e WA_CLIENT_CHATS -e WA_PARTNER_OWNED_CHATS -e WA_LIVE_FREEZE_CHATS -e WA_NO_MONEY_CHATS -e WA_AGENT_ONBOARDING_CHATS"
 
 # The link must come back signed in from session.db. If it does not, stop: re-pairing is the owner's QR scan, not ours.
 "${SSH[@]}" bash -s <<'REMOTE'
