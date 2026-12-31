@@ -346,6 +346,47 @@ const URL_IN_TEXT = /\b[a-z][a-z0-9+.-]*:\/\/[^\s<>"'`]+/gi;
 const BARE_LINK = /\bwww\.|\b[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|io|dev|app|ai|co|vn|space|site|cloud|me|xyz|sh|so|gg|ly|tech|info|online|page|link|to)\b(?![.\w])|\blocalhost\b/gi;
 const EMAIL = /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/;
 
+/** Why one https link must not go in a --kind onboarding message (host must be allowlisted; sign-in tokens permitted). */
+function badOnboardingLink(raw, hosts) {
+  raw = stripFormat(raw);
+  if (!/^https:\/\//i.test(raw)) return "a link without https://";
+  let u;
+  try {
+    u = new URL(raw);
+  } catch {
+    return "a link that cannot be read";
+  }
+  if (u.username || u.password) return "a link with a sign-in in it";
+  if (/[@\\]/.test(raw)) return "a link with an @ or \\";
+  const host = u.hostname.toLowerCase();
+  const priv = privateHost(host);
+  if (priv) return priv;
+  if (u.port) return "a link with a port";
+  if (!hosts.some((h) => host === h || host.endsWith("." + h))) return "a link to a host off the allow list";
+  if (/:\/\//.test(decode(u.pathname))) return "a link inside a link";
+  for (const [, v] of u.searchParams) {
+    if (/:\/\/|^\/\//.test(v)) return "a link inside a link";
+  }
+  const frag = decode(u.hash.slice(1));
+  if (frag && /:\/\//.test(frag)) return "a link inside a link";
+  return "";
+}
+
+function onboardingLinkFaults(text, hosts) {
+  text = stripFormat(text);
+  const faults = [];
+  const matches = [...text.matchAll(URL_IN_TEXT)];
+  if (matches.length > 1) faults.push("more than one link in an onboarding message");
+  for (const [m] of matches) {
+    const why = badOnboardingLink(m.replace(/[.,;:!?)\]}'"”’»]+$/, ""), hosts);
+    if (why) faults.push(why);
+  }
+  const rest = text.replace(URL_IN_TEXT, " ").replace(new RegExp(EMAIL.source, "g"), " ");
+  for (const [m] of rest.matchAll(BARE_LINK))
+    faults.push(/^localhost$/i.test(m) ? "a link to localhost" : /(^|\.)ts\.net$/i.test(m) ? "a link to a tailnet name" : "a link without https://");
+  return faults;
+}
+
 /** Why the links in `text` must not reach a client's chat (empty when every link is one of our own pages). */
 function linkFaults(text, hosts, rules = DEFAULT_RULES) {
   text = stripFormat(text);
@@ -394,7 +435,7 @@ function hasKey(text) {
 }
 
 /** The kinds of thing in `text` a client's chat must never get (empty when it is clean). partnerOwned adds brand terms from rules. */
-function unclean(text, hosts, { partnerOwned = false, rules = DEFAULT_RULES } = {}) {
+function unclean(text, hosts, { partnerOwned = false, onboarding = false, rules = DEFAULT_RULES } = {}) {
   const clean = stripFormat(text);
   const found = [];
   if (/\b(?:\d{1,3}\.){3}\d{1,3}\b|\b(?:[0-9a-f]{1,4}:){4,7}[0-9a-f]{1,4}\b|\b(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4})?\b/i.test(clean))
@@ -407,7 +448,8 @@ function unclean(text, hosts, { partnerOwned = false, rules = DEFAULT_RULES } = 
       if (re.test(clean)) found.push(what);
     }
   }
-  return [...new Set([...linkFaults(clean, hosts, rules), ...found])];
+  const lf = onboarding ? onboardingLinkFaults(clean, hosts) : linkFaults(clean, hosts, rules);
+  return [...new Set([...lf, ...found])];
 }
 
 const TEMPFAIL = 75;
@@ -521,19 +563,21 @@ export function heldLines(h, now = Date.now()) {
   return out;
 }
 
-function boundChat(h, want, forReact = false) {
+function boundChat(h, want, opts = false) {
+  const forReact = opts === true || Boolean(opts?.forReact);
+  const onboarding = Boolean(opts?.onboarding);
   const reactOnly = h.reactOnlyChats || [];
   if (want && reactOnly.includes(want)) {
     if (forReact) return want;
     die(`refused: ${want} is a react-only chat: agents may only react there; send text in the group chat`);
   }
-  const chats = h.agentChats || [];
-  if (chats.length === 0) die(UNBOUND, 2);
+  const chats = onboarding ? (h.agentOnboardingChats || []) : (h.agentChats || []);
+  if (chats.length === 0) die(onboarding ? "no onboarding chat is bound (set WA_AGENT_ONBOARDING_CHATS on the gateway)" : UNBOUND, 2);
   if (want) {
-    if (!chats.includes(want)) die(`${want} is not an agent chat (bound: ${chats.join(", ")})`);
+    if (!chats.includes(want)) die(`${want} is not ${onboarding ? "an onboarding" : "an agent"} chat (bound: ${chats.join(", ")})`);
     return want;
   }
-  if (chats.length > 1) die(`more than one agent chat is bound; pick one with --chat (${chats.join(", ")})`);
+  if (chats.length > 1) die(`more than one ${onboarding ? "onboarding" : "agent"} chat is bound; pick one with --chat (${chats.join(", ")})`);
   return chats[0];
 }
 
@@ -575,7 +619,8 @@ function parseArgs(argv) {
   const maxLimit = out.with ? READ_WITH_MAX : 500; // read --with pages back; one gateway page is at most 500
   if (!Number.isInteger(out.limit) || out.limit < 1 || out.limit > maxLimit) die(`--limit is a whole number from 1 to ${maxLimit}`, 64);
   if (out.key && !/^[A-Za-z0-9_.:-]{1,80}$/.test(out.key)) die("--key is at most 80 letters, digits, - _ . or :", 64);
-  if (out.kind !== "proactive" && out.kind !== "reply") die('--kind is "proactive" (the agent speaks first) or "reply" (it answers a client message)', 64);
+  if (out.kind !== "proactive" && out.kind !== "reply" && out.kind !== "onboarding")
+    die('--kind is "proactive" (the agent speaks first), "reply" (answers a client message) or "onboarding" (labelled onboarding link)', 64);
   if (out.voice && out.voice !== "card" && out.voice !== "bot") die('--voice is "card" (the assistant\'s label) or "bot" (an automatic answer)', 64);
   return out;
 }
@@ -739,26 +784,33 @@ async function main() {
       if (!text.trim()) die(USAGE, 64);
       body = { text };
     }
-    const jid = boundChat(await health(cfg), args.chat);
+    const isOnboarding = args.kind === "onboarding";
+    if (isOnboarding && (body.image || args.replyTo))
+      die("--kind onboarding sends labelled text only (no --image or --reply-to)\n" + USAGE, 64);
+    const jid = boundChat(await health(cfg), args.chat, { onboarding: isOnboarding });
     if (body.image) checkImageReview(jid, args.key, body);
     const partnerOwned = cfg.partnerOwnedChats.includes(jid);
     const isClient = cfg.clientChats.includes(jid) || partnerOwned;
-    const loadedRules = loadRules(cfg.rulesPath, { required: isClient || cfg.explicitRulesFile });
+    const loadedRules = loadRules(cfg.rulesPath, { required: isClient || isOnboarding || cfg.explicitRulesFile });
     if (loadedRules.error) die(loadedRules.error);
     const effectiveHosts = cfg.linkHostsRaw ? cfg.linkHosts : linkHosts((loadedRules.rules.linkHosts || []).join(","));
-    if (isClient) {
+    if (isClient || isOnboarding) {
       // A fast pre-check on this machine; the gateway runs the same scan on every sender and has the last word.
-      const found = unclean(body.text ?? body.caption ?? "", effectiveHosts, { partnerOwned, rules: loadedRules.rules });
+      const found = unclean(body.text ?? body.caption ?? "", effectiveHosts, { partnerOwned, onboarding: isOnboarding, rules: loadedRules.rules });
       const hint = found.some((f) => f.startsWith("a link"))
-        ? ` (a link goes only to an https page on ${effectiveHosts.join(", ") || "no host: WA_LINK_HOSTS is empty"}, with no sign-in, code or token in it)`
+        ? isOnboarding
+          ? ` (an onboarding link must be https on ${effectiveHosts.join(", ") || "no host: WA_LINK_HOSTS is empty"})`
+          : ` (a link goes only to an https page on ${effectiveHosts.join(", ") || "no host: WA_LINK_HOSTS is empty"}, with no sign-in, code or token in it)`
         : "";
       if (found.length)
-        die(`refused: ${jid} is a client's chat and the post holds ${found.join(", ")}; take it out and post again${hint}`);
+        die(`refused: ${jid} ${isOnboarding ? "onboarding" : "is a client's chat and the"} post holds ${found.join(", ")}; take it out and post again${hint}`);
     }
     body.kind = args.kind;
     if (args.kind === "reply") {
       if (!args.replyTo) die("--kind reply needs --reply-to ID: the client message it answers\n" + USAGE, 64);
       body.replyTo = args.replyTo;
+    } else if (isOnboarding) {
+      if (!args.key) die("--kind onboarding needs --key KEY: a stable name for what it delivers (for example owner-link:v1)\n" + USAGE, 64);
     } else {
       // A proactive post carries a key the caller chose, never one made up per run: a new key every run is how a timer
       // posts the same draft again every time it fires.
@@ -767,7 +819,7 @@ async function main() {
     }
     if (args.key) body.key = args.key;
     if (args.voice) body.voice = args.voice;
-    await openLinks(body.text ?? body.caption ?? "");
+    if (!isOnboarding) await openLinks(body.text ?? body.caption ?? "");
     const r = await call(cfg, "POST", `/chats/${encodeURIComponent(jid)}/send`, body, body.image ? 90_000 : 30_000);
     if (r.status === 202 && r.data.qid) {
       process.stderr.write(`siso-wa: queued ${r.data.qid} until ${queuedUntil(r.data.notBefore)} (the client's quiet hours); it sends itself\n`);

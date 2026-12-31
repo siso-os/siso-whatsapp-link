@@ -69,6 +69,13 @@ never mistake it for the owner typing.
   `agentSendsDay`, `agentSendPerDay`, `agentBreaker` and (0.7, below) `agentChatState`. `cli/siso-wa.mjs` keeps a client
   chat's sign-in guard strict on real credentials (labelled passwords, token-like values after token / secret / API key,
   OTP codes, keys, sign-in paths with params) while letting plain prose words through.
+- **Labelled onboarding link delivery** (`WA_AGENT_ONBOARDING_CHATS`, `kind: "onboarding"`): explicit per-JID allowlist
+  (may include a 1:1 client owner chat; never a react-only chat, broadcast or newsletter) permitting labelled text-only
+  one-time onboarding/sign-in links on allowlisted `WA_LINK_HOSTS`. Requires an idempotency `key`, keeps mandatory `✦ `
+  labelling, runaway breaker, short-card limits, 24 h dedupe, impersonation/partner/no-money/live-freeze/password/API-key
+  scans, and zero-body logging. Refuses `proactive`, `reply`, images, `replyTo`, `edit` and `react` on personal chats, and
+  refuses `kind: "onboarding"` on any chat not in `WA_AGENT_ONBOARDING_CHATS`. `siso-wa post --kind onboarding` skips link
+  pre-fetching so one-time links are never consumed before delivery. Tests: `onboarding_test.go`, `cli/siso-wa.test.mjs`.
 - **Replies and reactions** (0.5): `"replyTo": "<message id in this chat>"` makes a send quote that message.
   `POST /chats/{jid}/react` `{"id", "emoji"}` reacts; the agent token needs `WA_AGENT_REACT=1` (off by default: a
   reaction carries no label, so it shows as the owner's) and one of 👀 ✅ 👍 🙏 ⏳ 🚀 🔥 (or "" to clear).

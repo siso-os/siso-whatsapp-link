@@ -84,7 +84,7 @@ func fail(code int, msg string, kv ...any) dispatchOut {
 // dispatch makes one send: wait for the link, take the send lock, answer a repeated key with the first send's id, hold
 // an agent to the breaker, keep the human pace, send, and write the ledger row (never the words).
 func (a *API) dispatch(ctx context.Context, in dispatchIn) dispatchOut {
-	if in.Agent && !isGroupJID(in.Chat) { // the outbox reaches here without the route gate: the same wall again
+	if in.Agent && !isGroupJID(in.Chat) && !(in.Kind == KindOnboarding && a.isOnboardingChat(in.Chat)) { // the outbox reaches here without the route gate: the same wall again
 		return fail(403, errPersonalChat["error"], "code", "personal_chat")
 	}
 	if !a.waitConnected(ctx.Done()) {
@@ -270,6 +270,23 @@ func (a *API) send(w http.ResponseWriter, r *http.Request) {
 		}
 		if ok {
 			reply = &q
+		}
+	}
+	if agent {
+		kind := Kind(body.Kind)
+		if !isGroupJID(jid) && kind != KindOnboarding {
+			writeJSON(w, 403, errPersonalChat)
+			return
+		}
+		if kind == KindOnboarding {
+			if !a.isOnboardingChat(jid) {
+				writeJSON(w, 403, map[string]string{"code": "onboarding_not_allowed", "error": "onboarding sends go only to chats in WA_AGENT_ONBOARDING_CHATS"})
+				return
+			}
+			if body.Image != "" || body.ReplyTo != "" || len(body.Mentions) > 0 {
+				writeJSON(w, 400, map[string]string{"code": "onboarding_text_only", "error": "onboarding sends are labelled text only (no image, reply or mentions)"})
+				return
+			}
 		}
 	}
 	in := dispatchIn{Chat: jid, Bare: bare, Key: body.Key, Agent: agent, Voice: voice, Img: img, Reply: reply, ReplyTo: body.ReplyTo, Mentions: mentions, Now: a.clock()}
