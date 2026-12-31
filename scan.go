@@ -353,6 +353,146 @@ func agentFaults(bare string, pol ChatPolicy, cfg Config) []string {
 	return agentFaultsWithRules(bare, pol, cfg, defaultCompiledRules())
 }
 
+// badOnboardingLinkWithRules validates one link in a kind:"onboarding" delivery: strictly https:// on an allowlisted host,
+// no private/IP/port/userinfo/nested-link, while permitting one-time sign-in paths and tokens on that allowlisted host.
+func badOnboardingLinkWithRules(raw string, hosts []string, cr *compiledRules) string {
+	if cr == nil {
+		cr = defaultCompiledRules()
+	}
+	raw = stripFormat(raw)
+	if !strings.HasPrefix(strings.ToLower(raw), "https://") {
+		return "a link without https://"
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Host == "" {
+		return "a link that cannot be read"
+	}
+	if u.User != nil {
+		return "a link with a sign-in in it"
+	}
+	if strings.ContainsAny(raw, `@\`) {
+		return `a link with an @ or \`
+	}
+	host := strings.ToLower(u.Hostname())
+	if p := privateHost(host); p != "" {
+		return p
+	}
+	if u.Port() != "" {
+		return "a link with a port"
+	}
+	allowed := false
+	for _, h := range hosts {
+		if host == h || strings.HasSuffix(host, "."+h) {
+			allowed = true
+		}
+	}
+	if !allowed {
+		return "a link to a host off the allow list"
+	}
+	if scheme.MatchString(decodeURI(u.EscapedPath())) {
+		return "a link inside a link"
+	}
+	for _, vs := range u.Query() {
+		for _, v := range vs {
+			if schemeOrRel.MatchString(v) {
+				return "a link inside a link"
+			}
+		}
+	}
+	if frag := decodeURI(u.Fragment); frag != "" && scheme.MatchString(frag) {
+		return "a link inside a link"
+	}
+	return ""
+}
+
+func onboardingLinkFaultsWithRules(text string, hosts []string, cr *compiledRules) []string {
+	text = stripFormat(text)
+	var faults []string
+	matches := urlInText.FindAllString(text, -1)
+	if len(matches) > 1 {
+		faults = append(faults, "more than one link in an onboarding message")
+	}
+	for _, m := range matches {
+		if why := badOnboardingLinkWithRules(trimTail.ReplaceAllString(m, ""), hosts, cr); why != "" {
+			faults = append(faults, why)
+		}
+	}
+	rest := emailRE.ReplaceAllString(urlInText.ReplaceAllString(text, " "), " ")
+	for _, m := range bareLink.FindAllString(rest, -1) {
+		m = strings.TrimRightFunc(m, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) })
+		lm := strings.ToLower(m)
+		switch {
+		case lm == "localhost":
+			faults = append(faults, "a link to localhost")
+		case strings.HasSuffix(lm, "ts.net"):
+			faults = append(faults, "a link to a tailnet name")
+		default:
+			faults = append(faults, "a link without https://")
+		}
+	}
+	return faults
+}
+
+func uncleanOnboardingTextWithRules(text string, hosts []string, partnerOwned bool, cr *compiledRules) []string {
+	if cr == nil {
+		cr = defaultCompiledRules()
+	}
+	text = stripFormat(text)
+	var out []string
+	seen := map[string]bool{}
+	add := func(s string) {
+		if !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	for _, f := range onboardingLinkFaultsWithRules(text, hosts, cr) {
+		add(f)
+	}
+	if ipRE.MatchString(text) {
+		add("an IP address")
+	}
+	if emailRE.MatchString(text) {
+		add("an email address")
+	}
+	if hasKey(text) {
+		add("a key")
+	}
+	if signinValueWithRules(text, cr) {
+		add("a sign-in")
+	}
+	if partnerOwned {
+		for _, bt := range cr.partnerBrand {
+			if bt.re.MatchString(text) {
+				add(bt.name)
+			}
+		}
+	}
+	return out
+}
+
+func agentFaultsForKindWithRules(bare string, kind Kind, pol ChatPolicy, cfg Config, cr *compiledRules) []string {
+	if kind != KindOnboarding {
+		return agentFaultsWithRules(bare, pol, cfg, cr)
+	}
+	if cr == nil {
+		cr = defaultCompiledRules()
+	}
+	bare = stripFormat(bare)
+	var out []string
+	if cr.impersonateRE != nil && cr.impersonateRE.MatchString(bare) {
+		out = append(out, "words that speak as "+cr.ownerLabel)
+	}
+	out = append(out, uncleanOnboardingTextWithRules(bare, pol.Hosts, pol.PartnerOwned, cr)...)
+	if pol.NoMoney && !pol.Sandbox && cr.moneyRE != nil && cr.moneyRE.MatchString(bare) {
+		out = append(out, cr.moneyReason)
+	}
+	if cfg.LiveFrozen && pol.LiveFreeze && !pol.InternalOps && cr.liveFreezeRE != nil && cr.liveFreezeRE.MatchString(bare) {
+		out = append(out, cr.liveFreezeReason)
+	}
+	return out
+}
+
 func agentFaultsWithRules(bare string, pol ChatPolicy, cfg Config, cr *compiledRules) []string {
 	if cr == nil {
 		cr = defaultCompiledRules()

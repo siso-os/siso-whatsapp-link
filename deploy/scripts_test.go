@@ -87,7 +87,7 @@ func TestInstallerCarriesEverySwitchItWrites(t *testing.T) {
 	if names(installed) != names(written) {
 		t.Errorf("the installer writes\n  %s\nbut reads back from the installed plist\n  %s\na switch in one list only is lost or frozen on the next deploy", names(written), names(installed))
 	}
-	for _, k := range []string{"WA_PROACTIVE_PER_DAY", "WA_PROACTIVE_UNANSWERED", "WA_CHAT_POLICY", "WA_RULES_FILE", "WA_LIVE_FROZEN", "WA_AGENT_READ_ALL"} {
+	for _, k := range []string{"WA_PROACTIVE_PER_DAY", "WA_PROACTIVE_UNANSWERED", "WA_CHAT_POLICY", "WA_RULES_FILE", "WA_LIVE_FROZEN", "WA_AGENT_READ_ALL", "WA_AGENT_ONBOARDING_CHATS"} {
 		if !written[k] {
 			t.Errorf("the installer does not carry %s across a deploy", k)
 		}

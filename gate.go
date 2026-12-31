@@ -31,8 +31,9 @@ import (
 type Kind string
 
 const (
-	KindProactive Kind = "proactive"
-	KindReply     Kind = "reply"
+	KindProactive  Kind = "proactive"
+	KindReply      Kind = "reply"
+	KindOnboarding Kind = "onboarding"
 
 	proactiveMaxRunes     = 500
 	proactiveMaxLines     = 6
@@ -69,6 +70,16 @@ func stripCleanURLs(text string, hosts []string) string {
 	clean := stripFormat(text)
 	return urlInText.ReplaceAllStringFunc(clean, func(m string) string {
 		if badLink(trimTail.ReplaceAllString(m, ""), hosts) == "" {
+			return " "
+		}
+		return m
+	})
+}
+
+func stripCleanOnboardingURLs(text string, hosts []string, cr *compiledRules) string {
+	clean := stripFormat(text)
+	return urlInText.ReplaceAllStringFunc(clean, func(m string) string {
+		if badOnboardingLinkWithRules(trimTail.ReplaceAllString(m, ""), hosts, cr) == "" {
 			return " "
 		}
 		return m
@@ -131,7 +142,10 @@ func (a *API) gateAgent(in GateIn, pol ChatPolicy) *gateOut {
 	if out := a.nobodyThere(in.Chat, pol); out != nil {
 		return out
 	}
-	if f := agentFaultsWithRules(in.Bare, pol, a.cfg, a.rules.Current()); len(f) > 0 { // names of what was found, never the values
+	if in.Kind == KindOnboarding && !a.isOnboardingChat(in.Chat) {
+		return refuse(403, "onboarding_not_allowed", "onboarding sends go only to chats in WA_AGENT_ONBOARDING_CHATS")
+	}
+	if f := agentFaultsForKindWithRules(in.Bare, in.Kind, pol, a.cfg, a.rules.Current()); len(f) > 0 { // names of what was found, never the values
 		return refuse(422, "unclean", "the server-side scan refused this ("+strings.Join(f, ", ")+")", "found", f)
 	}
 	switch in.Kind {
@@ -140,8 +154,10 @@ func (a *API) gateAgent(in GateIn, pol ChatPolicy) *gateOut {
 		return a.gateProactive(in, pol)
 	case KindReply:
 		return a.gateReply(in, pol)
+	case KindOnboarding:
+		return a.gateOnboarding(in, pol)
 	}
-	return refuse(400, "bad_kind", `kind is "proactive" or "reply"`)
+	return refuse(400, "bad_kind", `kind is "proactive", "reply" or "onboarding"`)
 }
 
 // mayStart: this chat lets a message with this key start a conversation (policy.go StartKeys).
@@ -198,6 +214,36 @@ func (c *aloneIn) in(chat string, info func(context.Context, string) (GroupInfo,
 	}
 	c.seen[chat] = aloneAt{was.alone, now}
 	return was.alone
+}
+
+// gateOnboarding handles explicit labelled onboarding-link delivery to allowlisted chats (WA_AGENT_ONBOARDING_CHATS).
+// Always requires a stable key, keeps short-card limits, jargon checks and 24h dedupe, and sends immediately so one-time links never stale in the outbox.
+func (a *API) gateOnboarding(in GateIn, pol ChatPolicy) *gateOut {
+	if !a.isOnboardingChat(in.Chat) {
+		return refuse(403, "onboarding_not_allowed", "onboarding sends go only to chats in WA_AGENT_ONBOARDING_CHATS")
+	}
+	if in.Key == "" {
+		return refuse(400, "key_required", "an onboarding message needs a stable key naming what it delivers (for example owner-link:v1)")
+	}
+	if n := utf8.RuneCountInString(in.Bare); n > proactiveMaxRunes {
+		return refuse(422, "too_long", fmt.Sprintf("onboarding: one short card and a link (at most %d characters)", proactiveMaxRunes),
+			"limit", proactiveMaxRunes, "runes", n)
+	}
+	if n := nonEmptyLines(in.Bare); n > proactiveMaxLines {
+		return refuse(422, "too_many_lines", fmt.Sprintf("onboarding: at most %d lines", proactiveMaxLines), "limit", proactiveMaxLines, "lines", n)
+	}
+	if !skipJargon(pol) {
+		if c := jargonClass(stripCleanOnboardingURLs(in.Bare, pol.Hosts, a.rules.Current())); c != "" {
+			return refuse(422, "jargon", "say it the way the client would", "class", c)
+		}
+	}
+	if id, ok := a.st.KeySeen(in.Chat, in.Key, in.Now.Add(-keyKeepFor)); ok {
+		return &gateOut{HTTP: 200, Code: "deduped", Extra: map[string]any{"id": id, "deduped": true}}
+	}
+	if id, ok := a.st.SentWithFP(in.Chat, fingerprint(in.Chat, in.Bare, in.Image), in.Now.Add(-fpKeepFor)); ok {
+		return refuse(409, "duplicate", "these words already went to this chat in the last 24 h", "duplicateOf", id)
+	}
+	return nil
 }
 
 func (a *API) gateProactive(in GateIn, pol ChatPolicy) *gateOut {
