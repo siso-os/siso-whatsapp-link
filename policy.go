@@ -72,6 +72,7 @@ type ChatPolicy struct {
 	ProactiveUnanswered int
 	ProactivePerDay     int
 	StartKeys           []string // who may start a message here: a key that begins with one of these; empty: any agent
+	OwnerLane           string   // optional single-writer lane name; when set, agent writes must carry matching X-Siso-Lane
 }
 
 // Voice is which of a chat's two labels an agent send wears: the assistant's ("card": something a person or an owner
@@ -123,7 +124,8 @@ type filePolicy struct {
 	// Only a post whose key begins with one of these may start a message here (["page-line:"]). News from every other agent
 	// goes on the client's page. A reply to what a person there just wrote is never held by this.
 	StartKeys  []string        `json:"startKeys"`
-	extraFlags map[string]bool `json:"-"` // legacy boolean flags mapped via private rules policyAliases
+	OwnerLane  string          `json:"owner_lane"` // optional single-writer lane; agent writes must send matching X-Siso-Lane
+	extraFlags map[string]bool `json:"-"`          // legacy boolean flags mapped via private rules policyAliases
 }
 
 func (f *filePolicy) UnmarshalJSON(b []byte) error {
@@ -141,7 +143,7 @@ func (f *filePolicy) UnmarshalJSON(b []byte) error {
 		switch k {
 		case "client", "partnerOwned", "liveFreeze", "noMoney", "hideIntro", "internalOps",
 			"tier", "sandbox", "tz", "quiet", "quiet_hours", "linkHosts", "prefix", "botPrefix",
-			"unanswered", "proactiveUnanswered", "proactivePerDay", "startKeys":
+			"unanswered", "proactiveUnanswered", "proactivePerDay", "startKeys", "owner_lane":
 			continue
 		}
 		var bv bool
@@ -279,6 +281,17 @@ func (f policyFile) validate(cfg Config) error {
 				return fmt.Errorf("%s: startKeys are the first letters of a key, at least 3", where)
 			}
 		}
+		if c.OwnerLane != "" {
+			lane := strings.TrimSpace(c.OwnerLane)
+			if lane == "" || len(lane) > 80 || strings.ContainsAny(c.OwnerLane, "\r\n\t") {
+				return fmt.Errorf("%s: owner_lane must be a single-line lane name (at most 80 characters)", where)
+			}
+			for _, r := range lane {
+				if r < 0x20 || r == 0x7f {
+					return fmt.Errorf("%s: owner_lane must not contain control characters", where)
+				}
+			}
+		}
 		return nil
 	}
 	if err := check("default", f.Default); err != nil {
@@ -399,6 +412,9 @@ func (p *Policy) For(chat string) ChatPolicy {
 		}
 		if len(f.StartKeys) > 0 {
 			out.StartKeys = f.StartKeys
+		}
+		if lane := strings.TrimSpace(f.OwnerLane); lane != "" {
+			out.OwnerLane = lane
 		}
 	}
 	apply(p.file.Default)
