@@ -115,10 +115,11 @@ func (a *API) edit(w http.ResponseWriter, r *http.Request) {
 			n := utf8.RuneCountInString(bare)
 			maxRunes, maxLines := proactiveLimits(pol)
 			switch {
-			case kind == string(KindReply) && n > replyMaxRunes:
-				refuse(422, "reply_too_long", "publish a Brief page; send a 2-line summary and the link", "limit", replyMaxRunes, "runes", n)
-				return
 			case kind == string(KindReply):
+				if out := checkReplyReadability(bare); out != nil {
+					writeJSON(w, out.HTTP, out.body())
+					return
+				}
 			case n > maxRunes:
 				refuse(422, "too_long", fmt.Sprintf("proactive: one short card and a link (at most %d characters)", maxRunes),
 					"limit", maxRunes, "runes", n)

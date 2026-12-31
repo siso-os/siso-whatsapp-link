@@ -1183,6 +1183,124 @@
    "want": []
   },
   {
+   "text": "see https://hq.zestapp.org/docs/huong-dan-moi",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/docs/huong-dan-moi",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/huong-dan/moi-nhan-vien",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/huong-dan/moi-nhan-vien",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/guides/login/safari-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/guides/login/safari-fix",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/library/verify/setup-guide",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/library/verify/setup-guide",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": []
+  },
+  {
+   "text": "see https://hq.zestapp.org/invite/abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (path /invite)"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/invite/abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (path /invite)"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/docs/x?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": false,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
+   "text": "see https://hq.zestapp.org/docs/x?token=abc",
+   "hosts": [
+    "northbeam.space",
+    "zestapp.org"
+   ],
+   "partnerOwned": true,
+   "want": [
+    "a link that looks like a sign-in (query token)",
+    "a sign-in"
+   ]
+  },
+  {
    "text": "sk-​live-abcdefghijklmnop1234",
    "hosts": [
     "northbeam.space",

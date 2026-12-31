@@ -118,3 +118,42 @@ func TestAgentFaultsByChatKind(t *testing.T) {
 		}
 	}
 }
+
+func TestCustomDocPrefixAndMoiSlug(t *testing.T) {
+	cr, err := compileRules(rulesFile{
+		Version:   1,
+		LinkHosts: []string{"os.zestapp.org"},
+		Signin: signinRule{
+			ExtraSegments: []string{"moi"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("compileRules: %v", err)
+	}
+	hosts := cr.linkHosts
+
+	for _, clean := range []string{
+		"https://os.zestapp.org/docs/huong-dan-moi",
+		"https://os.zestapp.org/huong-dan/moi-nhan-vien",
+		"https://os.zestapp.org/docs/moi/nhan-vien",
+		"https://os.zestapp.org/guides/moi/onboarding",
+		"https://os.zestapp.org/library/login/setup-guide",
+	} {
+		if why := badLinkWithRules(clean, hosts, cr); why != "" {
+			t.Errorf("clean doc URL %q refused: %s", clean, why)
+		}
+	}
+
+	for _, bad := range []string{
+		"https://os.zestapp.org/invite/abc",
+		"https://os.zestapp.org/login/staff",
+		"https://os.zestapp.org/signin/staff",
+		"https://os.zestapp.org/docs/x?token=abc",
+		"https://os.zestapp.org/docs/x?code=123",
+		"https://evil.example.com/docs/huong-dan-moi",
+	} {
+		if why := badLinkWithRules(bad, hosts, cr); why == "" {
+			t.Errorf("unsafe URL %q should be refused", bad)
+		}
+	}
+}
