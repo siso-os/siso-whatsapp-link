@@ -122,6 +122,9 @@ Every call except `/healthz` needs the header `Authorization: Bearer $T`.
   Sends are spaced at least 4 seconds apart, and capped at 30 an hour and 150 a day.
 - `POST /chats/{jid}/send` with `{"image": "<base64>", "caption": "..."}`: send a PNG or JPEG (at most 5 MB and 20
   megapixels, judged by its bytes) with a caption of up to 1024 characters, under the same switch and limits.
+- `DELETE /outbox/{qid}` (main API token only; agent tokens get 403): cancel a queued quiet-hours outbox item before the
+  dispatcher sends it. Transitions the row to terminal state `cancelled` while preserving the audit row and zeroing the
+  sealed words (`200 {"ok":true,"id":...,"state":"cancelled"}`; `404` unknown id; `409` already sent or terminal).
 
 ## A narrow token for agents
 
@@ -144,6 +147,10 @@ only, for example a group you made for them:
   `nobody_there`, so nobody reports to an empty room. With `"startKeys": ["page-line:", "task-"]` in the chat's `chat-policy.json`
   row, only a message whose key starts with one of those may start anything there; every other one answers 403
   `desk_starts_here`. Answering a person who just wrote is never stopped by it.
+- Optional single-writer lock: set `"owner_lane": "<lane>"` on a chat in `chat-policy.json` to require agent-token writes
+  (`POST /chats/{jid}/send`, `POST /chats/{jid}/edit`, `POST /group/poll`, `POST /chats/{jid}/react`) to include header
+  `X-Siso-Lane` matching `owner_lane` (case-sensitive, trimmed). Missing or mismatched headers answer 403
+  `owner_lane_mismatch`. The main API token bypasses the lock, and chats without `owner_lane` keep existing behavior.
 
 `deploy/bind-agent-chat.sh "<exact group name>"` finds the group by its exact name and adds it to `WA_AGENT_CHATS`
 (the chats already bound stay bound; `--replace` makes it the only one);

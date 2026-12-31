@@ -9,6 +9,7 @@ package main
 import (
 	"context"
 	"crypto/rand"
+	"database/sql"
 	"encoding/base64"
 	"encoding/hex"
 	"encoding/json"
@@ -89,8 +90,14 @@ func (s *Store) outboxSet(qid, query string, args ...any) {
 	s.db.Exec(query+` WHERE qid=?`, append(args, qid)...)
 }
 
+func (s *Store) outboxSetQueued(qid, query string, args ...any) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.db.Exec(query+` WHERE qid=? AND state='queued'`, append(args, qid)...)
+}
+
 func (s *Store) OutboxHold(qid string, notBefore time.Time, why string) {
-	s.outboxSet(qid, `UPDATE outbox SET not_before=?, why=?`, notBefore.Unix(), why)
+	s.outboxSetQueued(qid, `UPDATE outbox SET not_before=?, why=?`, notBefore.Unix(), why)
 }
 
 func (s *Store) OutboxSent(qid, id string) {
@@ -98,14 +105,43 @@ func (s *Store) OutboxSent(qid, id string) {
 }
 
 func (s *Store) OutboxFail(qid, state, why string) {
-	s.outboxSet(qid, `UPDATE outbox SET state=?, why=?, body_enc=NULL`, state, why)
+	s.outboxSetQueued(qid, `UPDATE outbox SET state=?, why=?, body_enc=NULL`, state, why)
 }
 
 func (s *Store) OutboxTry(qid string, notBefore time.Time, why string) int {
-	s.outboxSet(qid, `UPDATE outbox SET tries=tries+1, not_before=?, why=?`, notBefore.Unix(), why)
+	s.outboxSetQueued(qid, `UPDATE outbox SET tries=tries+1, not_before=?, why=?`, notBefore.Unix(), why)
 	var n int
 	s.db.QueryRow(`SELECT tries FROM outbox WHERE qid=?`, qid).Scan(&n)
 	return n
+}
+
+// OutboxIsQueued reports whether qid is still in the cancellable 'queued' state.
+func (s *Store) OutboxIsQueued(qid string) bool {
+	var n int
+	s.db.QueryRow(`SELECT COUNT(*) FROM outbox WHERE qid=? AND state='queued'`, qid).Scan(&n)
+	return n == 1
+}
+
+// OutboxCancel transitions a queued outbox item to terminal state 'cancelled', zeroing its sealed words while
+// preserving the audit row. Returns (state, cancelled, found, err).
+func (s *Store) OutboxCancel(qid string) (state string, cancelled, found bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	res, err := s.db.Exec(`UPDATE outbox SET state='cancelled', why='cancelled by owner', body_enc=NULL WHERE qid=? AND state='queued'`, qid)
+	if err != nil {
+		return "", false, false, err
+	}
+	if n, _ := res.RowsAffected(); n == 1 {
+		return "cancelled", true, true, nil
+	}
+	err = s.db.QueryRow(`SELECT state FROM outbox WHERE qid=?`, qid).Scan(&state)
+	if err == sql.ErrNoRows {
+		return "", false, false, nil
+	}
+	if err != nil {
+		return "", false, false, err
+	}
+	return state, false, true, nil
 }
 
 // OutboxStats: counts and ages only, never words or chat ids.
@@ -114,13 +150,15 @@ type OutboxStats struct {
 	Held        int   `json:"held"` // queued rows past their time: held by a pause, a breaker or a down link
 	Failed      int   `json:"failed"`
 	Expired     int   `json:"expired"`
+	Cancelled   int   `json:"cancelled"`
 	OldestAgeSe int64 `json:"oldestAgeSec"`
 }
 
 func (s *Store) OutboxStats(now time.Time) (o OutboxStats) {
 	s.db.QueryRow(`SELECT COALESCE(SUM(state='queued'),0), COALESCE(SUM(state='queued' AND not_before<=?),0),
-COALESCE(SUM(state='failed'),0), COALESCE(SUM(state='expired'),0), COALESCE(MIN(CASE WHEN state='queued' THEN created END),0) FROM outbox`, now.Unix()).
-		Scan(&o.Queued, &o.Held, &o.Failed, &o.Expired, &o.OldestAgeSe)
+COALESCE(SUM(state='failed'),0), COALESCE(SUM(state='expired'),0), COALESCE(SUM(state='cancelled'),0),
+COALESCE(MIN(CASE WHEN state='queued' THEN created END),0) FROM outbox`, now.Unix()).
+		Scan(&o.Queued, &o.Held, &o.Failed, &o.Expired, &o.Cancelled, &o.OldestAgeSe)
 	if o.OldestAgeSe > 0 {
 		o.OldestAgeSe = now.Unix() - o.OldestAgeSe
 	}
@@ -184,6 +222,9 @@ func (a *API) DrainOutbox(ctx context.Context, now time.Time) (sent int) {
 			} else {
 				in.Reply = &q
 			}
+		}
+		if !a.st.OutboxIsQueued(r.QID) {
+			continue
 		}
 		res := a.dispatch(ctx, in)
 		switch {

@@ -124,6 +124,7 @@ func (a *API) Handler() http.Handler {
 	handle("GET /chats/{jid}/polls", a.chatPolls, agentChat)
 	handle("GET /chats/{jid}/polls/{id}/votes", a.pollVotes, agentChat)
 	handle("GET /outbox", a.outboxStats, agentNone)
+	handle("DELETE /outbox/{qid}", a.outboxCancel, agentNone)
 	handle("GET /media/{jid}/{id}/thumb", a.thumb, agentRead)
 	handle("GET /media/{jid}/{id}", a.media, agentRead)
 	handle("GET /search", a.search, agentRead)
@@ -136,6 +137,7 @@ func (a *API) Handler() http.Handler {
 var errAgentScope = map[string]string{"error": "forbidden: the agent token reaches only /health and the agent chat"}
 var errReactOnly = map[string]string{"error": "react-only chat: agents may only react here; send text in the group chat"}
 var errPersonalChat = map[string]string{"code": "personal_chat", "error": "forbidden: the agent token never writes in a personal chat; it may read it with WA_AGENT_READ_ALL=1"}
+var errOwnerLane = map[string]string{"code": "owner_lane_mismatch", "error": "chat owned by another lane"}
 
 // gate runs after routing, so the chat it checks is exactly the one the handler will use (jidParam).
 func (a *API) gate(scope agentScope, h http.HandlerFunc) http.Handler {
@@ -161,9 +163,52 @@ func (a *API) gate(scope agentScope, h http.HandlerFunc) http.Handler {
 				writeJSON(w, 403, errAgentScope)
 				return
 			}
+			if (scope == agentSend || scope == agentEdit || scope == agentReact) && !a.checkOwnerLane(w, r, jid) {
+				return
+			}
 		}
 		h(w, r)
 	})
+}
+
+func sanitizeLogLane(s string) string {
+	if s == "" {
+		return "<missing>"
+	}
+	var b strings.Builder
+	n := 0
+	for _, r := range s {
+		if n >= 64 {
+			b.WriteString("...")
+			break
+		}
+		if r < 0x20 || r == 0x7f {
+			b.WriteByte('?')
+		} else {
+			b.WriteRune(r)
+		}
+		n++
+	}
+	return fmt.Sprintf("%q", b.String())
+}
+
+// checkOwnerLane enforces an optional per-chat single-writer owner_lane lock on agent write requests.
+// Main API token bypasses this check; chats with empty owner_lane keep existing behavior unchanged.
+func (a *API) checkOwnerLane(w http.ResponseWriter, r *http.Request, jid string) bool {
+	if roleOf(r) != roleAgent {
+		return true
+	}
+	want := strings.TrimSpace(a.policy.For(jid).OwnerLane)
+	if want == "" {
+		return true
+	}
+	got := strings.TrimSpace(r.Header.Get("X-Siso-Lane"))
+	if got != want {
+		log.Printf("owner_lane rejected method=%s path=%s lane=%s", r.Method, pathShape(r.URL.Path), sanitizeLogLane(got))
+		writeJSON(w, 403, errOwnerLane)
+		return false
+	}
+	return true
 }
 
 // isAgentChat: a chat the agent token may read and post in. A chat also listed react-only is not one.
@@ -245,6 +290,7 @@ func pathShape(p string) string {
 	parts := strings.Split(p, "/")
 	for i, s := range parts {
 		if strings.Contains(s, "@") || (i == 3 && strings.HasPrefix(p, "/media/")) ||
+			(i == 2 && strings.HasPrefix(p, "/outbox/")) ||
 			(i == 4 && strings.HasPrefix(p, "/chats/") && (parts[3] == "messages" || parts[3] == "polls")) {
 			parts[i] = "<id>"
 		}

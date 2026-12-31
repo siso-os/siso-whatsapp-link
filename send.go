@@ -397,3 +397,26 @@ func (a *API) reopen(w http.ResponseWriter, r *http.Request) {
 func (a *API) outboxStats(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, a.st.OutboxStats(a.clock()))
 }
+
+// outboxCancel transitions a queued outbox item to terminal state 'cancelled' (API token only), preserving the audit row.
+func (a *API) outboxCancel(w http.ResponseWriter, r *http.Request) {
+	qid := strings.TrimSpace(r.PathValue("qid"))
+	if qid == "" {
+		writeJSON(w, 400, map[string]string{"error": "outbox id required"})
+		return
+	}
+	state, cancelled, found, err := a.st.OutboxCancel(qid)
+	if err != nil {
+		writeJSON(w, 500, map[string]string{"error": "outbox: " + err.Error()})
+		return
+	}
+	if !found {
+		writeJSON(w, 404, map[string]string{"code": "not_found", "error": "outbox item not found"})
+		return
+	}
+	if !cancelled {
+		writeJSON(w, 409, map[string]any{"code": "not_cancellable", "error": "outbox item cannot be cancelled in state " + state, "id": qid, "state": state})
+		return
+	}
+	writeJSON(w, 200, map[string]any{"ok": true, "id": qid, "state": state})
+}
