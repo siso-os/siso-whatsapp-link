@@ -13,4 +13,4 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   basics:
-    uses: siso-os/siso-ecosystem/.github/workflows/basics.yml@8bf10cf1af435f4c24961f51915974cfe87bbfc2 # v3.47.1
+    uses: siso-os/siso-ecosystem/.github/workflows/basics.yml@88dec769527872012534fdbd5123271a4fc401fb # v3.48.1
